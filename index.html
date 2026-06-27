@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقویم هوشمند و پیشرفته</title>
+    <style>
+        :root {
+            --bg-color: #0d0614;
+            --panel-bg: #190f24;
+            --accent-color: #9d4edd;
+            --accent-glow: #e0aaff;
+            --text-color: #f7f4f9;
+            --text-muted: #a393b3;
+            --holiday-color: #ff5555;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--panel-bg);
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), 0 0 15px rgba(157, 78, 221, 0.2);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* سربرگ‌ها (Tabs) */
+        .tabs {
+            display: flex;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            gap: 5px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--accent-color);
+            color: #fff;
+            box-shadow: 0 0 10px rgba(157, 78, 221, 0.5);
+        }
+
+        .tab-content {
+            padding: 25px;
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* بخش تقویم */
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .calendar-header h2 {
+            font-size: 20px;
+            color: var(--accent-glow);
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: none;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            transition: 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: var(--accent-color);
+        }
+
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-weight: bold;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            gap: 8px;
+        }
+
+        .days div {
+            padding: 10px 0;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: 0.2s;
+            font-size: 15px;
+        }
+
+        .days div:hover:not(.empty) {
+            background: rgba(157, 78, 221, 0.2);
+        }
+
+        .days .today {
+            background: var(--accent-color) !important;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 0 10px var(--accent-color);
+        }
+
+        .days .holiday {
+            color: var(--holiday-color);
+            font-weight: bold;
+        }
+
+        .events-box {
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 14px;
+            padding: 15px;
+            border-right: 4px solid var(--accent-color);
+        }
+
+        .events-box h3 {
+            font-size: 14px;
+            margin-bottom: 5px;
+            color: var(--accent-glow);
+        }
+
+        .events-box p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* بخش محاسبه سن */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            text-align: center;
+            font-size: 16px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--accent-color);
+        }
+
+        .btn-calc {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent-color);
+            border: none;
+            color: white;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            margin-top: 10px;
+            box-shadow: 0 5px 15px rgba(157, 78, 221, 0.3);
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(157, 78, 221, 0.1);
+            border-radius: 12px;
+            text-align: center;
+            display: none;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        /* بخش اوقات شرعی */
+        .prayer-times {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .prayer-card {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 15px;
+            border-radius: 14px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .prayer-card .title {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .prayer-card .time {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--accent-glow);
+        }
+
+        .city-badge {
+            text-align: center;
+            background: rgba(157, 78, 221, 0.15);
+            padding: 6px 15px;
+            border-radius: 20px;
+            width: fit-content;
+            margin: 0 auto 20px auto;
+            font-size: 13px;
+            color: var(--accent-glow);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('calendar')">تقویم</button>
+        <button class="tab-btn" onclick="switchTab('age')">محاسبه سن</button>
+        <button class="tab-btn" onclick="switchTab('prayer')">اوقات شرعی</button>
+    </div>
+
+    <div id="calendar" class="tab-content active">
+        <div class="calendar-header">
+            <button class="nav-btn" onclick="prevMonth()">❮</button>
+            <h2 id="month-year-title">اسفند ۱۴۰۴</h2>
+            <button class="nav-btn" onclick="nextMonth()">❯</button>
+        </div>
+        <div class="weekdays">
+            <div>ش</div><div>ی</div><div>د</div><div>س</div><div>چ</div><div>پ</div><div>ج</div>
+        </div>
+        <div class="days" id="calendar-days">
+            </div>
+        <div class="events-box">
+            <h3>مناسبت روز:</h3>
+            <p id="event-text">مناسبتی برای این روز ثبت نشده است.</p>
+        </div>
+    </div>
+
+    <div id="age" class="tab-content">
+        <div class="form-group">
+            <label>سال تولد (شمسی):</label>
+            <input type="number" id="birth-year" placeholder="مثال: 1380" min="1300" max="1405">
+        </div>
+        <div class="form-group">
+            <label>ماه تولد:</label>
+            <input type="number" id="birth-month" placeholder="1 تا 12" min="1" max="12">
+        </div>
+        <div class="form-group">
+            <label>روز تولد:</label>
+            <input type="number" id="birth-day" placeholder="1 تا 31" min="1" max="31">
+        </div>
+        <button class="btn-calc" onclick="calculateAge()">محاسبه دقیق سن</button>
+        <div class="result-box" id="age-result"></div>
+    </div>
+
+    <div id="prayer" class="tab-content">
+        <div class="city-badge">📍 ملاک محاسبه: تهران</div>
+        <div class="prayer-times">
+            <div class="prayer-card"><div class="title">اذان صبح</div><div class="time">۰۴:۱۲</div></div>
+            <div class="prayer-card"><div class="title">طلوع آفتاب</div><div class="time">۰۵:۵۸</div></div>
+            <div class="prayer-card"><div class="title">اذان ظهر</div><div class="time">۱۳:۰۷</div></div>
+            <div class="prayer-card"><div class="title">غروب آفتاب</div><div class="time">۲۰:۱۶</div></div>
+            <div class="prayer-card"><div class="title">اذان مغرب</div><div class="time">۲۰:۳۷</div></div>
+            <div class="prayer-card"><div class="title">نیمه شب شرعی</div><div class="time">۰۰:۱۴</div></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // سیستم مدیریت تب‌ها
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    // شبیه‌سازی سیستم تاریخ شمسی و تقویم
+    const months = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
+    let currentMonthIdx = 11; // فرضا اسفند
+    let currentYear = 1404;
+
+    // نمونه مناسبت‌های اسلامی و ملی ثابت برای نمایش
+    const sampleEvents = {
+        "11-27": "مبعث حضرت رسول اکرم (ص) [تعطیل]",
+        "12-15": "ولادت حضرت قائم (عج) و روز جهانی مستضعفان [تعطیل]",
+        "12-29": "روز ملی شدن صنعت نفت ایران [تعطیل]"
+    };
+
+    function renderCalendar() {
+        const title = document.getElementById('month-year-title');
+        title.innerText = `${months[currentMonthIdx]} ${currentYear}`;
+
+        const daysContainer = document.getElementById('calendar-days');
+        daysContainer.innerHTML = '';
+
+        // شبیه‌سازی شروع ماه (مثلاً شروع اسفند از روز یکشنبه با ۲ روز خالی قبلش)
+        let startEmptyDays = (currentMonthIdx % 3) + 1; 
+        let monthDays = currentMonthIdx < 6 ? 31 : (currentMonthIdx < 11 ? 30 : 29); // اسفند ۲۹ روزه
+
+        for (let i = 0; i < startEmptyDays; i++) {
+            const emptyDiv = document.createElement('div');
+            emptyDiv.classList.add('empty');
+            daysContainer.appendChild(emptyDiv);
+        }
+
+        for (let day = 1; day <= monthDays; day++) {
+            const dayDiv = document.createElement('div');
+            dayDiv.innerText = day;
+
+            // مشخص کردن امروز فرضی (مثلا ۱۵ اسفند)
+            if (day === 15 && currentMonthIdx === 11) {
+                dayDiv.classList.add('today');
+            }
+
+            // چک کردن مناسبت‌ها
+            let dateKey = `${currentMonthIdx + 1}-${day}`;
+            if (sampleEvents[dateKey]) {
+                dayDiv.classList.add('holiday');
+            }
+
+            dayDiv.onclick = () => showEvent(day);
+            daysContainer.appendChild(dayDiv);
+        }
+    }
+
+    function prevMonth() {
+        if (currentMonthIdx === 0) {
+            currentMonthIdx = 11;
+            currentYear--;
+        } else {
+            currentMonthIdx--;
+        }
+        renderCalendar();
+    }
+
+    function nextMonth() {
+        if (currentMonthIdx === 11) {
+            currentMonthIdx = 0;
+            currentYear++;
+        } else {
+            currentMonthIdx++;
+        }
+        renderCalendar();
+    }
+
+    function showEvent(day) {
+        let dateKey = `${currentMonthIdx + 1}-${day}`;
+        const eventText = document.getElementById('event-text');
+        if (sampleEvents[dateKey]) {
+            eventText.innerText = `${day} ${months[currentMonthIdx]}: ${sampleEvents[dateKey]}`;
+        } else {
+            eventText.innerText = `${day} ${months[currentMonthIdx]}: مناسبت خاصی برای این روز ثبت نشده است.`;
+        }
+    }
+
+    // محاسبه سن
+    function calculateAge() {
+        const year = parseInt(document.getElementById('birth-year').value);
+        const month = parseInt(document.getElementById('birth-month').value);
+        const day = parseInt(document.getElementById('birth-day').value);
+
+        if (!year || !month || !day || month > 12 || day > 31) {
+            alert('لطفاً اطلاعات را به درستی وارد کنید.');
+            return;
+        }
+
+        // تاریخ امروز فرضی سیستم: ۱۵ اسفند ۱۴۰۴
+        let nowYear = 1404, nowMonth = 12, nowDay = 15;
+
+        let calcYear = nowYear - year;
+        let calcMonth = nowMonth - month;
+        let calcDay = nowDay - day;
+
+        if (calcDay < 0) {
+            calcMonth--;
+            calcDay += 30;
+        }
+        if (calcMonth < 0) {
+            calcYear--;
+            calcMonth += 12;
+        }
+
+        const resultBox = document.getElementById('age-result');
+        resultBox.style.display = 'block';
+        resultBox.innerHTML = `شما دقیقاً <strong>${calcYear}</strong> سال، <strong>${calcMonth}</strong> ماه و <strong>${calcDay}</strong> روز سن دارید. 🎉`;
+    }
+
+    // اجرای اولیه تقویم
+    renderCalendar();
+    showEvent(15);
+</script>
+
+</body>
+</html>
